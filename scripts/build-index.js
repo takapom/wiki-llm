@@ -51,6 +51,7 @@ const lines = [
   "",
   `- Repository SoT: [${config.sourceOfTruth}](../${config.sourceOfTruth})`,
   "- Knowledge source layer: [../raw/](../raw/)",
+  "- Extracted artifact layer: [../extracted/](../extracted/)",
   "- Operations log: [log.md](log.md)",
   `- Last rebuilt: ${generatedAt}`,
   `- Page count: ${pages.length}`,

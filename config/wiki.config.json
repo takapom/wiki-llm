@@ -1,9 +1,25 @@
 {
   "sourceOfTruth": "ll-wiki.md",
   "wikiRoot": "wiki",
+  "extractedRoot": "extracted",
   "specialFiles": {
     "index": "wiki/index.md",
     "log": "wiki/log.md"
+  },
+  "sourceProfiles": {
+    "direct-readable": {
+      "extensions": [".md", ".txt", ".csv", ".json", ".yaml", ".yml"]
+    },
+    "direct-review": {
+      "extensions": [".pdf"]
+    },
+    "extracted-office": {
+      "extensions": [".pptx", ".docx", ".xlsx"],
+      "skill": "skills/office-source-normalizer/SKILL.md"
+    },
+    "manual-extraction": {
+      "extensions": [".png", ".jpg", ".jpeg", ".webp", ".mp3", ".wav", ".mp4", ".mov", ".html", ".htm"]
+    }
   },
   "pageTypes": {
     "source-summary": {
@@ -40,4 +56,3 @@
     "source_ids"
   ]
 }
-

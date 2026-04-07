@@ -4,6 +4,7 @@
 
 - このリポジトリの実装・運用ルールの SoT は `ll-wiki.md` です。
 - 知識内容に関する一次的な SoT は `raw/` 配下の生情報源です。
+- `extracted/` は一次情報から再生成される正規化アーティファクト層です。知識の一次 SoT ではありません。
 - 他の文書やスクリプトと矛盾する場合は `ll-wiki.md` を優先します。
 - 運用フローが変わったら、このファイル、テンプレート、補助スクリプトを
   `ll-wiki.md` に合わせて更新します。
@@ -14,16 +15,23 @@
 1. `raw/` は不変の一次情報レイヤです。
    - 参照のみ行います。
    - ユーザーの明示指示がない限り、一次情報の書き換えや削除はしません。
-   - 新規ソースは取り込み完了まで `raw/inbox/` に置きます。
-   - Wiki 反映後に `raw/processed/` へ移動します。
-2. `wiki/` は LLM が保守する知識レイヤです。
+    - 新規ソースは取り込み完了まで `raw/inbox/` に置きます。
+    - Wiki 反映後に `raw/processed/` へ移動します。
+2. `extracted/` は抽出・正規化レイヤです。
+   - `pptx/docx/xlsx` など、原本をそのまま LLM の主入力にしづらい形式を変換します。
+   - 原本から再生成可能な派生物だけを置きます。
+   - `manifest.json`, `canonical.md`, `structure.json` を標準出力とします。
+3. `wiki/` は LLM が保守する知識レイヤです。
    - Markdown ページの作成・更新はここで行います。
    - 重複ページを増やすより、既存のエンティティ・概念・分析ページを更新します。
    - ページ間は Markdown link または wiki link で相互参照を維持します。
    - 回答で得た有用な比較・分析・接続発見は Wiki に保存し、知識を蓄積させます。
-3. `config/` と `templates/` は運用スキーマです。
+4. `config/` と `templates/` は運用スキーマです。
    - テンプレートを標準のページ形状として使います。
    - 反復的に使うルールはスキーマへ昇格させます。
+5. `skills/` は repo-local skill レイヤです。
+   - 取り込み前処理や形式別ワークフローを局所的にカプセル化します。
+   - 現在は `office-source-normalizer` を標準 skill とします。
 
 ## 基本思想
 
@@ -37,14 +45,18 @@
 ### 取り込みフロー
 
 1. `raw/inbox/` の新規ソースを確認します。
-2. `wiki/sources/` に情報源要約ページを新規作成または更新します。
-3. 必要に応じて `wiki/entities/`、`wiki/concepts/`、`wiki/analyses/` を更新します。
-4. 影響を受けるページ間の相互リンクを追加または修正します。
-5. `node scripts/build-index.js` で `wiki/index.md` を再生成します。
-6. `wiki/log.md` に `ingest` イベントを追記します。
-7. Wiki に十分反映できたらソースを `raw/processed/` へ移動します。
+2. `node scripts/normalize-source.js --source <path>` で source profile を判定します。
+3. profile が `direct-readable` または `direct-review` の場合は、原本をそのまま読みます。
+4. profile が `extracted-office` の場合は `skills/office-source-normalizer/SKILL.md` に従い、`node skills/office-source-normalizer/scripts/normalize-office-source.js --source <path>` を実行して `extracted/<source_id>/` を生成します。
+5. `wiki/sources/` に情報源要約ページを新規作成または更新します。
+6. 必要に応じて `wiki/entities/`、`wiki/concepts/`、`wiki/analyses/` を更新します。
+7. 影響を受けるページ間の相互リンクを追加または修正します。
+8. `node scripts/build-index.js` で `wiki/index.md` を再生成します。
+9. `wiki/log.md` に `ingest` イベントを追記します。
+10. Wiki に十分反映できたらソースを `raw/processed/` へ移動します。
 
 通常は単件取り込みを優先します。ユーザーが望む場合のみ、低監視のバッチ取り込みへ拡張します。
+原本を直接読むか、抽出物を読むかは `source profile` で決めます。
 
 ### クエリ対応フロー
 
@@ -70,6 +82,7 @@
 ## 命名規則
 
 - Raw source: `YYYYMMDD-topic-slug.ext`
+- Extracted artifact root: `extracted/YYYYMMDD-topic-slug/`
 - 情報源要約ページ: `wiki/sources/YYYYMMDD-topic-slug.md`
 - エンティティページ: `wiki/entities/entity-name.md`
 - 概念ページ: `wiki/concepts/concept-name.md`
@@ -104,6 +117,16 @@ source_ids:
 `source_ids` は、そのページがどの情報源要約ページまたは raw source ID に基づくかを
 追跡できるようにします。空を許容するのは自動生成された健全性チェックページのみです。
 
+## Source Profile ルール
+
+- `direct-readable`: `md`, `txt`, `csv`, `json`, `yaml`, `yml`
+- `direct-review`: `pdf`
+- `extracted-office`: `pptx`, `docx`, `xlsx`
+- `manual-extraction`: `png`, `jpg`, `jpeg`, `webp`, `mp3`, `wav`, `mp4`, `mov`, `html`, `htm`
+
+`extracted-office` の場合は raw 原本を直接要約せず、必ず `office-source-normalizer` skill を先に実行します。
+この skill は `manifest.json`, `canonical.md`, `structure.json` を作り、引用可能な locator を残します。
+
 ## index と log のルール
 
 - `wiki/index.md` は主カタログであり、少なくとも取り込みのたびに再生成します。
@@ -122,3 +145,4 @@ source_ids:
 - 新しい証拠が既存主張と衝突する場合、黙って上書きせず矛盾を明示します。
 - 差分は小さくレビューしやすく保ちます。
 - クエリで得られた有用な回答は Wiki に保存して知識資産化します。
+- Office 系ソースでは `canonical.md` を主入力、`structure.json` と補助CSVを補助入力とします。

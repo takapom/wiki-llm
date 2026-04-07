@@ -1,0 +1,4 @@
+version: 1
+display_name: Office Source Normalizer
+short_description: Normalize pptx/docx/xlsx sources into extracted artifacts for wiki ingest.
+default_prompt: Normalize this Office source into extracted artifacts, then use canonical.md as the ingest input.

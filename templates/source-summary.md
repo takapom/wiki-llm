@@ -13,10 +13,15 @@ source_ids:
 ## Source Metadata
 
 - source_id:
+- ingest_profile:
 - raw_path:
+- extracted_path:
+- canonical_path:
 - source_type:
 - source_url:
 - retrieved_on:
+- trace_locators:
+- extraction_warnings:
 
 ## Summary
 
@@ -35,4 +40,3 @@ source_ids:
 - Pages created:
 - Pages updated:
 - Contradictions or tensions:
-

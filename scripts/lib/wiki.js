@@ -38,6 +38,13 @@ function walkMarkdownFiles(dirPath) {
   return output.sort((a, b) => a.localeCompare(b));
 }
 
+function normalizeSourcePath(inputPath) {
+  const absolutePath = path.isAbsolute(inputPath)
+    ? inputPath
+    : path.join(rootDir, inputPath);
+  return toPosix(path.relative(rootDir, absolutePath));
+}
+
 function stripQuotes(value) {
   const match = value.match(/^["'](.*)["']$/);
   return match ? match[1] : value;
@@ -225,7 +232,26 @@ function writeFile(relativePath, content) {
   return absolutePath;
 }
 
+function classifySourcePath(inputPath) {
+  const config = loadConfig();
+  const relativePath = normalizeSourcePath(inputPath);
+  const extension = path.extname(relativePath).toLowerCase();
+
+  for (const [name, meta] of Object.entries(config.sourceProfiles || {})) {
+    if ((meta.extensions || []).includes(extension)) {
+      return { name, extension, meta };
+    }
+  }
+
+  return {
+    name: "unknown",
+    extension,
+    meta: {}
+  };
+}
+
 module.exports = {
+  classifySourcePath,
   ensureDir,
   extractLinks,
   formatDate,
@@ -234,6 +260,7 @@ module.exports = {
   getWikiPages,
   loadConfig,
   normalizeArray,
+  normalizeSourcePath,
   parseFrontmatter,
   readMarkdownPage,
   resolveMarkdownTarget,
@@ -243,4 +270,3 @@ module.exports = {
   walkMarkdownFiles,
   writeFile
 };
-

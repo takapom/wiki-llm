@@ -5,7 +5,8 @@
   "description": "Operational scaffold for a persistent LLM-maintained wiki.",
   "scripts": {
     "build:index": "node scripts/build-index.js",
-    "health:check": "node scripts/health-check.js"
+    "health:check": "node scripts/health-check.js",
+    "normalize:source": "node scripts/normalize-source.js",
+    "normalize:office": "node skills/office-source-normalizer/scripts/normalize-office-source.js"
   }
 }
-
