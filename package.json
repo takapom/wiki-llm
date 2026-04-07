@@ -1,0 +1,11 @@
+{
+  "name": "llm-wiki",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Operational scaffold for a persistent LLM-maintained wiki.",
+  "scripts": {
+    "build:index": "node scripts/build-index.js",
+    "health:check": "node scripts/health-check.js"
+  }
+}
+

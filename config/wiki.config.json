@@ -1,0 +1,43 @@
+{
+  "sourceOfTruth": "ll-wiki.md",
+  "wikiRoot": "wiki",
+  "specialFiles": {
+    "index": "wiki/index.md",
+    "log": "wiki/log.md"
+  },
+  "pageTypes": {
+    "source-summary": {
+      "label": "Sources",
+      "dir": "wiki/sources"
+    },
+    "entity": {
+      "label": "Entities",
+      "dir": "wiki/entities"
+    },
+    "concept": {
+      "label": "Concepts",
+      "dir": "wiki/concepts"
+    },
+    "analysis": {
+      "label": "Analyses",
+      "dir": "wiki/analyses"
+    },
+    "query": {
+      "label": "Queries",
+      "dir": "wiki/queries"
+    },
+    "health-check": {
+      "label": "Health Checks",
+      "dir": "wiki/health-checks"
+    }
+  },
+  "requiredFrontmatter": [
+    "title",
+    "type",
+    "summary",
+    "status",
+    "updated",
+    "source_ids"
+  ]
+}
+
